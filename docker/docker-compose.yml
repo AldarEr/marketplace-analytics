@@ -1,0 +1,40 @@
+name: marketplace-analytics
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: analyst
+      POSTGRES_PASSWORD: analyst
+      POSTGRES_DB: marketplace
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U analyst -d marketplace"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  superset:
+    image: apache/superset:4.0.2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SUPERSET_SECRET_KEY: "AldarOsvaivaetDocker"
+      SUPERSET_LOAD_EXAMPLES: "no"
+    ports:
+      - "8088:8088"
+    volumes:
+      - superset_home:/app/superset_home
+    command: >
+      bash -c "superset db upgrade &&
+               superset fab create-admin --username admin --firstname Admin
+                 --lastname User --email admin@example.com --password admin || true &&
+               superset init &&
+               superset run -h 0.0.0.0 -p 8088"
+
+volumes:
+  pg_data:
+  superset_home:

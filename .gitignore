@@ -1,0 +1,16 @@
+# данные
+data/raw/*
+!data/raw/.gitkeep
+
+# секреты
+.env
+
+# python
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# IDE / OS
+.vscode/
+.DS_Store
